@@ -13,13 +13,13 @@ Never edit it by hand. A hand edit is silently overwritten on the next generator
 run and will fail CI:
 
 ```bash
-python3 scripts/generate-opencode-catalog.py --version 0.1.0            # regenerate
-python3 scripts/generate-opencode-catalog.py --version 0.1.0 --check    # verify
+python3 scripts/bump-version.py 0.2.0                    # update manifests and regenerate
+python3 scripts/generate-opencode-catalog.py --check      # verify
 ```
 
-Bump the `--version` value whenever a skill's files change. OpenCode caches
-catalog entries by version and will not re-download a skill whose version is
-unchanged.
+Run `scripts/bump-version.py` with a new release version whenever a skill's files
+change. OpenCode caches catalog entries by version and will not re-download a
+skill whose version is unchanged.
 
 ## Shape
 
@@ -28,7 +28,7 @@ unchanged.
   "skills": [
     {
       "name": "repo-maintenance",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "files": ["SKILL.md"]
     }
   ]

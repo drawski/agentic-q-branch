@@ -4,7 +4,7 @@ description: Maintain this agentic-q-branch repository - add or update portable 
 license: MIT
 metadata:
   author: drawski
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Repository maintenance
@@ -31,18 +31,17 @@ metadata:
    - `license` and `metadata` are optional. Keep `metadata.author` to `drawski`.
 3. Keep supporting files beside `SKILL.md` in `scripts/`, `references/`, or `assets/` subdirectories, and reference them with paths relative to the skill directory.
 4. Never put credentials, tokens, private URLs, or personal data in a skill. Skills are published publicly.
-5. Regenerate the derived artifacts:
+5. Bump the release version and regenerate the derived artifacts:
 
 ```bash
-python3 scripts/sync-skills-pack.py
-python3 scripts/generate-opencode-catalog.py --version 0.1.0
+python3 scripts/bump-version.py 0.2.0
 ```
 
 6. Verify nothing drifted:
 
 ```bash
 python3 scripts/sync-skills-pack.py --check
-python3 scripts/generate-opencode-catalog.py --version 0.1.0 --check
+python3 scripts/generate-opencode-catalog.py --check
 ```
 
 ## Updating a skill
@@ -53,13 +52,16 @@ Edit only `skills/<skill-id>/SKILL.md`, then re-run both generators. The sync sc
 
 - The plugin manifest lives at `plugins/skills-pack/.claude-plugin/plugin.json`.
 - Keep `name` kebab-case and matching the marketplace entry in `.claude-plugin/marketplace.json`.
-- `version` is the plugin version string. Bump it whenever skill content changes so installers pick up the update.
+- `version` is the plugin version string. Run `scripts/bump-version.py <v>`
+  whenever skill content changes so installers pick up the update.
 - The `skills` component path must start with `./` and resolve inside the plugin root.
 - To add a second plugin, add a directory under `plugins/` with its own manifest and a matching entry in `marketplace.json`. Do not hand-copy skills between plugins; extend the sync script instead.
 
 ## Updating catalogs
 
-- `catalogs/index.json` is generated from `skills/`. Regenerate it with `scripts/generate-opencode-catalog.py`.
+- `catalogs/index.json` is generated from `skills/`. Regenerate it with
+  `scripts/bump-version.py <v>`; the catalog generator reads the plugin version
+  when run without `--version`.
 - Increment the `version` string in the catalog whenever the files of a skill change. OpenCode caches by version and will not refresh otherwise.
 - The generator parses simple YAML frontmatter only. If you need nested structures, keep them out of the `name`/`description` fields the generator reads.
 
@@ -78,7 +80,7 @@ Edit only `skills/<skill-id>/SKILL.md`, then re-run both generators. The sync sc
 
 ```bash
 python3 scripts/sync-skills-pack.py --check
-python3 scripts/generate-opencode-catalog.py --version 0.1.0 --check
+python3 scripts/generate-opencode-catalog.py --check
 python3 -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('.').rglob('*.json')]"
 git status --short
 ```

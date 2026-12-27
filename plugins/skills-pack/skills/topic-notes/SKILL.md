@@ -1,0 +1,118 @@
+---
+name: topic-notes
+description: Use when asked to take notes, jot facts down, write up findings, document something for later, or keep a topic for future reference — and when a "handoff" request might mean saving persistent notes rather than (or in addition to) producing a one-off deliverable like a Jira attachment or a prompt for another tool. Also use proactively: after a substantial multi-repo investigation, incident, or spike, to offer saving it before the facts are lost.
+---
+
+# Topic Notes
+
+Persistent, cross-project topic notes live in `~/.agents/notes/` — never in `~/dev` or any repo. A topic note is a dense, multi-fact writeup you deliberately choose to keep, recalled by mention or by browsing `~/.agents/notes/`.
+
+## Memory recall contract
+
+Before answering a question that depends on prior work, decisions, processes, incidents, preferences, or other historical context, search `~/.agents/notes/` first. This includes questions such as "what did we decide?", "how did we organize this?", or "what do we know about X?".
+
+- Use the relevant note if the search finds one, and prefer its current, specific information over an unsupported recollection.
+- If no relevant note is found, say that you checked and found nothing when the answer depends on prior context; do not imply that the answer came from memory. Ambient `no_match` scans stay quiet when the answer is self-contained.
+- Do not search for a self-contained, clearly new question unless the user asks for historical context.
+
+### Ambient recall protocol
+
+For the first substantive user prompt in a session, perform a lightweight scan of
+`~/.agents/notes/` using only its index and note names. Greetings, acknowledgements,
+and trivial confirmations use `skip`; an explicit historical request always forces a
+check. Search only terms visible in the current prompt. Keep no more than three
+candidates, and open full notes only when a candidate is plausible and the note is
+warranted. For a directory-based topic, open its indexed `README.md` entry point
+first; follow linked/source files only when that entry point indicates relevance.
+
+Use four session-local states:
+
+- `skip`: trivial, self-contained, or clearly unrelated; no memory operation.
+- `no_match`: the lightweight index was checked and found no relevant note.
+- `candidates`: one to three plausible topics were found; full notes are not yet
+  assumed relevant.
+- `recalled`: a candidate was opened and judged relevant enough to use.
+
+Transitions are `none → skip` for trivial prompts, `none → no_match` for an
+eligible prompt with no index match, `none/no_match → candidates` when candidates
+are found, and `candidates → recalled` only after a relevant full-note read.
+If all retained candidates are irrelevant, transition to `no_match`. Any explicit
+historical request or defined topic shift starts a new check; reuse already opened
+candidates when returning to the same topic. Bound the default session to the
+initial scan plus one scan per defined topic shift. Do not reopen exhausted
+candidates for the same topic and query.
+
+For each state, record a deterministic lexical `topic_key` and query fingerprint:
+Unicode-normalize and lowercase visible prompt terms, replace punctuation and
+separators with spaces, collapse whitespace, preserve named entities and
+project/tool names, and remove duplicate tokens while preserving first-seen order.
+The normalized visible-term sequence is the query fingerprint; the stable
+project/domain/name subset is the `topic_key`. Do not stem, translate, or add
+semantic synonyms. Repeated requests with the same fingerprint reuse the prior
+result unless the user asks for a fresh check; a distinct query may consume one
+additional check. A topic shift invalidates the old candidate cache.
+
+Treat recalled notes as historical, fallible context: current user statements
+and current evidence take precedence over conflicting or stale notes. Candidate
+context is ephemeral; recalling a note does not by itself justify writing one.
+
+## 1. Three ways this skill triggers
+
+**a. Explicit ask** — "take notes on this," "jot this down," "write this up for reference," "keep notes on X." Just do it (§3). No need to confirm *whether* to save — only ask if scope is unclear (single file vs. a whole directory).
+
+**b. Ambiguous "handoff"** — "handoff" is a mid-strength signal, not a guarantee. It can mean:
+   - Save persistent notes (this skill) — likely when the user shows no other destination and the content is clearly meant for *future you* picking this back up.
+   - A one-off deliverable: a prompt/brief for another tool or agent, or a doc meant to be attached to a Jira ticket or shared with a person. These are audience-shaped and often transient — not automatically a note.
+   - Both — a deliverable now, plus notes so the underlying facts survive after the deliverable's job is done.
+
+   Resolve from context first. Proceed without asking when context already answers it (e.g. "so I don't lose this," "for when I pick this up again" → notes; "give me something to paste into the ticket" → deliverable only). Ask only when genuinely ambiguous — one short question, not a form:
+
+   > "Should I also keep this as a standing note in `~/.agents/notes/`, or is the [ticket attachment / handoff prompt] the whole ask?"
+
+   Default bias when truly unresolvable: offer both rather than silently picking one — losing durable facts is the worse failure than one extra question.
+
+**c. Proactive offer** — after a substantial investigation, check if ≥2 of these hold:
+   - Findings span multiple repos/systems, or required verifying/refuting a claim (not just reading one file).
+   - A ticket/incident ID is in play and the thread doesn't read as resolved this session.
+   - The user implied continuation ("we'll come back to this," "next session," "for later").
+   - The output has ≥3-4 hard-won, non-obvious facts — things not trivially re-derivable by rereading code or the ticket later.
+
+   If ≥2 hold, offer once per topic per session, naming what's actually at stake — not a generic "want me to save this?":
+
+   > "This spike covered 3 repos and ruled out two pipelines — want me to write it up in `~/.agents/notes/` before we lose that?"
+
+   If declined, don't re-offer for that topic in this session **unless scope grows** afterward (new repos touched, new facts surface, the user says "actually, let's keep digging") — growth resets the offer.
+
+## 2. What doesn't qualify
+
+Transient, single-use artifacts are not auto-saved as notes, even when the word "handoff" or "notes" is nearby:
+- Executor handoff docs / fix plans meant to drive one pass of work (e.g. a step-by-step patch script for another session or a cheaper model) — these go wherever the task needs them (often just the conversation, or a file the user names), and are expected to be deleted or superseded once the work lands.
+- One-off Jira-attachment summaries or prompts handed to another tool.
+
+If one of these also contains facts worth keeping past its own lifetime, extract those facts into a proper note (§3) rather than treating the deliverable itself as the note — the deliverable is audience-shaped for its one destination; the note is shaped for cold re-entry by future you.
+
+## 3. Writing the note
+
+**Location & naming:**
+- Single-file topic: `~/.agents/notes/<slug>.md`, ticket/incident ID first if one exists (e.g. `EXAMPLE-1234-system-spike.md`, `EXAMPLE-5678-integration-triage.md`).
+- Multi-file topic (source material, schemas, several distinct docs): `~/.agents/notes/<slug>/` with `README.md` as the entry point.
+- Slug: lowercase-kebab, matching the existing notes already in the wild.
+- Before creating, check `~/.agents/notes/` for an existing file/dir on the same topic — extend it rather than forking a duplicate.
+
+**Style** — dense and verdict-first, for a cold reader who is future-you, not a cross-team audience:
+- Lead with a TL;DR or verdict table when the note answers specific questions.
+- Cut self-narration ("this doc was written to..."), drafting archaeology, and defensive justification.
+- Unlike a cross-team doc, provenance (dates, who said what, ticket links) earns its place more often here — it's often exactly what orients a cold restart. Keep it when it helps re-entry; cut it when it's just process narration.
+- Prefer tables and file:line references over prose paragraphs. End with open questions if any remain.
+
+**After writing, update the index:** update `~/.agents/notes/README.md` — the index of this directory: one line per note/topic (`- [slug](path) — one-line hook`), created if missing, updated whenever a note is created or substantially extended. This is what makes the notes directory browsable on its own, in any project or session, without relying on tool-specific memory.
+
+## 4. Report quietly
+
+Once a note is written, extended, or an offer (§1) is accepted, don't narrate the mechanics — which file path, that the README index got updated. That's bookkeeping, not something the user needs read out each time. A short acknowledgment is enough: "Noted — saved for later." or folded into whatever else you're already saying.
+
+Stay quiet on mechanics; don't stay quiet on judgment calls. Still surface, in full, anything that needs the user's input: the proactive offer itself (§1c), an ambiguous-handoff question (§1b), a conflict with an existing note on the same topic, or a direct ask about what's in the notes. The files themselves stay fully inspectable at any time (`~/.agents/notes/`) — this rule is about not narrating routine writes in chat, not about hiding them.
+
+## 5. Multi-purpose handoffs
+
+When a handoff needs both a deliverable and durable facts: write the deliverable to spec for its actual destination (ticket, other tool, other person), and separately save the notes per §3. Don't merge the two — an audience-shaped deliverable cluttered with future-you provenance, or a note flattened to fit someone else's format, serves neither well.

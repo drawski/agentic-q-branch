@@ -21,9 +21,9 @@ produce the same output.
 
 Usage::
 
-    python3 scripts/generate-opencode-catalog.py --version 0.1.0
-    python3 scripts/generate-opencode-catalog.py --version 0.1.0 --check
-    python3 scripts/generate-opencode-catalog.py --version 0.1.0 --output catalogs/index.json
+    python3 scripts/generate-opencode-catalog.py
+    python3 scripts/generate-opencode-catalog.py --check
+    python3 scripts/generate-opencode-catalog.py --output catalogs/index.json
 """
 
 from __future__ import annotations
@@ -36,6 +36,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = REPO_ROOT / "skills"
 DEFAULT_OUTPUT = REPO_ROOT / "catalogs" / "index.json"
+PLUGIN_MANIFEST = (
+    REPO_ROOT / "plugins" / "skills-pack" / ".claude-plugin" / "plugin.json"
+)
 
 SKILL_FILENAME = "SKILL.md"
 FRONTMATTER_FENCE = "---"
@@ -47,8 +50,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--version",
-        required=True,
-        help="Version string recorded for every catalog entry.",
+        help=(
+            "Version string recorded for every catalog entry. "
+            "Defaults to the version in the Claude plugin manifest."
+        ),
     )
     parser.add_argument(
         "--output",
@@ -155,12 +160,36 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     source_dir = args.source.resolve()
     output_path = args.output.resolve()
+    version = args.version
+
+    if version is None:
+        if not PLUGIN_MANIFEST.is_file():
+            print(
+                f"error: --version is required when {PLUGIN_MANIFEST} is missing",
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            manifest = json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))
+            version = manifest["version"]
+        except (KeyError, TypeError, json.JSONDecodeError) as exc:
+            print(
+                f"error: could not read a version from {PLUGIN_MANIFEST}: {exc}",
+                file=sys.stderr,
+            )
+            return 2
+        if not isinstance(version, str) or not version:
+            print(
+                f"error: {PLUGIN_MANIFEST} has no non-empty string version",
+                file=sys.stderr,
+            )
+            return 2
 
     if not source_dir.is_dir():
         print(f"error: source directory not found: {source_dir}", file=sys.stderr)
         return 2
 
-    entries = collect_entries(source_dir, args.version)
+    entries = collect_entries(source_dir, version)
     if not entries:
         print(f"error: no skills found under {source_dir}", file=sys.stderr)
         return 2
@@ -189,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     output_path.write_text(rendered, encoding="utf-8")
     print(
         f"wrote: {output_path.relative_to(REPO_ROOT).as_posix()} "
-        f"({len(entries)} skill(s), version {args.version})."
+        f"({len(entries)} skill(s), version {version})."
     )
     return 0
 

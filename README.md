@@ -28,6 +28,7 @@ harness/
 └── mcp/                         Portable MCP server configs
 docs/structure.md                Ownership and naming rules
 scripts/
+├── bump-version.py                manifests + generated artifacts
 ├── sync-skills-pack.py           skills/ -> plugins/skills-pack/skills/
 └── generate-opencode-catalog.py  skills/ -> catalogs/index.json
 .claude-plugin/marketplace.json  Claude Code marketplace manifest
@@ -137,18 +138,18 @@ Point any harness at `skills/`, or copy a skill directory into your own
 
 ## Maintain
 
-Regenerate the derived artifacts after changing anything under `skills/`:
+After changing anything under `skills/`, bump the release version. This updates
+the manifests and regenerates both derived artifacts:
 
 ```bash
-python3 scripts/sync-skills-pack.py
-python3 scripts/generate-opencode-catalog.py --version 0.1.0
+python3 scripts/bump-version.py 0.2.0
 ```
 
 Verify they are current without writing:
 
 ```bash
 python3 scripts/sync-skills-pack.py --check
-python3 scripts/generate-opencode-catalog.py --version 0.1.0 --check
+python3 scripts/generate-opencode-catalog.py --check
 ```
 
 Both scripts use only the Python standard library.

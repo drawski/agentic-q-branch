@@ -44,14 +44,14 @@ jobs:
       - name: Regenerate generated artifacts
         run: |
           python3 scripts/sync-skills-pack.py
-          python3 scripts/generate-opencode-catalog.py --version 0.1.0
+          python3 scripts/generate-opencode-catalog.py
 
       - name: Verify the working tree is clean
         id: verify
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             echo "dirty=true" >> "$GITHUB_OUTPUT"
-            echo "::error::Generated artifacts are out of date. Run 'python3 scripts/sync-skills-pack.py' and 'python3 scripts/generate-opencode-catalog.py --version 0.1.0', then commit the result. This workflow does not commit for you."
+            echo "::error::Generated artifacts are out of date. Run 'python3 scripts/bump-version.py <new-version>', then commit the result. This workflow does not commit for you."
             git --no-pager diff --stat
             git --no-pager diff
             exit 1
