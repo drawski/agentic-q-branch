@@ -1,13 +1,13 @@
 {
   "name": "drawski-agentic-q",
   "description": "Portable agent skills, plugins, and harness templates maintained by drawski.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "owner": {
     "name": "drawski"
   },
   "metadata": {
     "description": "Portable agent skills, plugins, and harness templates maintained by drawski.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "plugins": [
     {

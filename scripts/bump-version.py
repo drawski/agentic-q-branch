@@ -3,7 +3,7 @@
 
 Usage:
 
-    python3 scripts/bump-version.py 0.2.0
+    python3 scripts/bump-version.py 0.3.0  # replace with the next version
 
 The plugin manifest is the release-version source of truth. This command keeps
 the marketplace metadata and OpenCode catalog in step with it, then regenerates
@@ -38,7 +38,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "version",
-        help="New semantic version, for example 0.2.0.",
+        help="New semantic version, for example 0.3.0.",
     )
     return parser.parse_args(argv)
 
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if not VERSION_PATTERN.fullmatch(args.version):
         print(
-            f"error: invalid version {args.version!r}; use semantic versioning such as 0.2.0",
+            f"error: invalid version {args.version!r}; use semantic versioning such as 0.3.0",
             file=sys.stderr,
         )
         return 2

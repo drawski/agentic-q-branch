@@ -5,7 +5,7 @@ An OpenCode HTTP catalog is a base URL plus an ``index.json`` file shaped like::
 
     {
       "skills": [
-        {"name": "repo-maintenance", "version": "1", "files": ["SKILL.md"]}
+        {"name": "<skill-id>", "version": "<release-version>", "files": ["SKILL.md"]}
       ]
     }
 
@@ -16,8 +16,9 @@ The generator parses simple YAML frontmatter only: it reads the ``name`` and
 ``description`` keys from the leading ``---`` block of each ``SKILL.md``. It needs no
 third-party YAML parser and no network access.
 
-Standard library only. Deterministic: the same inputs and ``--version`` always
-produce the same output.
+Standard library only. Deterministic: the same inputs and version always
+produce the same output. When ``--version`` is omitted, the plugin manifest
+provides the version.
 
 Usage::
 

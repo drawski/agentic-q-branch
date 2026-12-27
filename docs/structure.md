@@ -13,7 +13,7 @@ plus the naming rules that keep artifacts consistent across harnesses.
 | `plugins/skills-pack/.claude-plugin/plugin.json` | Hand-maintained | Claude Code plugin manifest |
 | `.claude-plugin/marketplace.json` | Hand-maintained | Claude Code marketplace manifest |
 | `harness/**` | Hand-maintained | Per-harness presets and starter templates |
-| `scripts/*.py` | Hand-maintained | Versioning, generators, standard library only |
+| `scripts/*.py` | Hand-maintained | Validation, versioning, generators, standard library only |
 | `docs/**`, `README.md`, `LICENSE` | Hand-maintained | Documentation and licensing |
 | `catalogs/README.md` | Hand-maintained | Explains the generated catalog |
 
@@ -31,11 +31,11 @@ overwritten on the next generator run and fail CI.
 ## The generation chain
 
 ```
-skills/repo-maintenance/SKILL.md          (source, hand-written)
+skills/<skill-id>/SKILL.md                (source, hand-written)
         |
         | sync-skills-pack.py
         v
-plugins/skills-pack/skills/repo-maintenance/SKILL.md
+plugins/skills-pack/skills/<skill-id>/SKILL.md
         |
         | generate-opencode-catalog.py
         v
@@ -59,6 +59,8 @@ different packaging format, so a skill only has to be written once.
   trigger words.
 - Supporting files live in `scripts/`, `references/`, or `assets/` beside
   `SKILL.md`, referenced by paths relative to the skill directory.
+- Do not use symlinks anywhere under `skills/`; generated packages must contain
+  portable real files.
 
 ### Plugin names
 
@@ -87,6 +89,18 @@ different packaging format, so a skill only has to be written once.
   regenerates the Claude pack, and regenerates the catalog in one step.
 - The catalog reads its default version from `plugin.json`; keep both artifacts
   in step so they describe the same release.
+- `metadata.version` in an individual skill is not a release authority. Prefer
+  omitting it; the plugin version controls the published release.
+
+### Audiences and lifecycle
+
+- Consumers install a published artifact and never need the repository's local
+  symlink convention.
+- Contributors work from a fork or clone and submit a pull request. CI checks
+  source skills and generated artifacts.
+- Maintainers merge changes, bump the release version, and push `main`.
+  Validation and GitHub Pages publication then run automatically. A `v*` tag is
+  optional and triggers the same release workflow.
 
 ## Adding a new harness
 
@@ -100,9 +114,15 @@ different packaging format, so a skill only has to be written once.
 5. Add a check mode to the generator and wire it into
    `.github/workflows/validate.yml`.
 
+## Public content
+
+Every file under `skills/<skill-id>/` is copied into the Claude plugin and
+published beneath the OpenCode catalog URL. Personal workflow conventions may
+be part of a skill whose purpose requires them, but examples must be invented.
+
 ## Secrets
 
-Nothing in this repository may contain a token, API key, password, private
-key, or a URL containing a credential. The repository is public. If a tool
-needs a secret, reference it through an environment variable and document the
-variable name rather than its value.
+Nothing in this repository may contain a token, API key, password, private key,
+real personal or employer identifiers, private paths, or a URL containing a
+credential. If a tool needs a secret, reference it through an environment
+variable and document the variable name rather than its value.

@@ -13,7 +13,7 @@ Never edit it by hand. A hand edit is silently overwritten on the next generator
 run and will fail CI:
 
 ```bash
-python3 scripts/bump-version.py 0.2.0                    # update manifests and regenerate
+python3 scripts/bump-version.py 0.3.0                    # replace with the next version
 python3 scripts/generate-opencode-catalog.py --check      # verify
 ```
 
@@ -27,17 +27,17 @@ skill whose version is unchanged.
 {
   "skills": [
     {
-      "name": "repo-maintenance",
-      "version": "0.2.0",
+      "name": "<skill-id>",
+      "version": "<release-version>",
       "files": ["SKILL.md"]
     }
   ]
 }
 ```
 
-For an entry named `repo-maintenance`, OpenCode downloads each listed file from
-`<base-url>/repo-maintenance/<file>`. The paths must therefore match the layout
-of `skills/repo-maintenance/` exactly, and the entry must include `SKILL.md`.
+For an entry named `<skill-id>`, OpenCode downloads each listed file from
+`<base-url>/<skill-id>/<file>`. The paths must therefore match the layout of
+`skills/<skill-id>/` exactly, and the entry must include `SKILL.md`.
 
 ## Serving over HTTP
 

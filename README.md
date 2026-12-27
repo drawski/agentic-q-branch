@@ -11,7 +11,7 @@ Skills are written once in `skills/` and repackaged per harness. See
 
 ```text
 skills/                          Source of truth for every skill
-├── repo-maintenance/            Portable skill (SKILL.md)
+├── <skill-id>/                   One portable skill (SKILL.md + support files)
 plugins/
 └── skills-pack/                 Claude Code plugin
     ├── .claude-plugin/
@@ -29,6 +29,7 @@ harness/
 docs/structure.md                Ownership and naming rules
 scripts/
 ├── bump-version.py                manifests + generated artifacts
+├── validate-skills.py             skill names and frontmatter checks
 ├── sync-skills-pack.py           skills/ -> plugins/skills-pack/skills/
 └── generate-opencode-catalog.py  skills/ -> catalogs/index.json
 .claude-plugin/marketplace.json  Claude Code marketplace manifest
@@ -37,6 +38,18 @@ scripts/
 `skills/` is the source of truth. Everything under
 `plugins/skills-pack/skills/` and `catalogs/index.json` is generated from it
 and is committed so the repository works without a build step.
+
+## Use, contribute, maintain
+
+- **Use:** install from the marketplace, OpenCode catalog, skills.sh, or a
+  cloned `skills/` directory.
+- **Contribute:** fork or clone the repository, edit source files, run the
+  checks, and open a pull request.
+- **Maintain:** merge reviewed changes, run the version bump command, push
+  `main`, and let GitHub Actions publish the catalog.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete contributor and release
+workflow.
 
 ## Install
 
@@ -136,13 +149,16 @@ git clone https://github.com/drawski/agentic-q-branch.git
 Point any harness at `skills/`, or copy a skill directory into your own
 `.claude/skills/`, `.opencode/skills/`, or `.agents/skills/` directory.
 
+Symlinking a local skill into `~/.agents/skills/` is an optional developer-only
+live-edit technique. It is not needed to install or use published skills.
+
 ## Maintain
 
 After changing anything under `skills/`, bump the release version. This updates
 the manifests and regenerates both derived artifacts:
 
 ```bash
-python3 scripts/bump-version.py 0.2.0
+python3 scripts/bump-version.py 0.3.0  # replace with the next version
 ```
 
 Verify they are current without writing:
@@ -157,9 +173,15 @@ Both scripts use only the Python standard library.
 Generated artifacts are committed by the maintainer. CI regenerates them and
 fails when the working tree becomes dirty; it never commits on your behalf.
 
+Pushing `main` runs validation and publishes the GitHub Pages catalog. Tags
+matching `v*` also run the release workflow, but are optional. Pages must be
+enabled with **Source: GitHub Actions**.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-Skills are published publicly. Never put a token, API key, password, or a URL
-containing a credential into a skill or a manifest.
+Skills are published publicly. Every file under `skills/<skill-id>/` is copied
+into the Claude plugin and GitHub Pages catalog. Never put a token, API key,
+password, private path, personal identifier, employer-specific example, or a
+URL containing a credential into a skill or manifest. Use invented examples.

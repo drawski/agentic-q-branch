@@ -4,7 +4,6 @@ description: Maintain this agentic-q-branch repository - add or update portable 
 license: MIT
 metadata:
   author: drawski
-  version: "0.2.0"
 ---
 
 # Repository maintenance
@@ -25,28 +24,38 @@ metadata:
 ## Adding a skill
 
 1. Create `skills/<skill-id>/SKILL.md`.
-2. Frontmatter must have exactly the required fields:
+2. Frontmatter must have these required scalar keys:
    - `name`: lowercase kebab-case, 1-64 chars, no consecutive hyphens, and equal to the directory name.
    - `description`: one sentence, non-empty, saying what the skill does and when to use it. This is the only text a model sees before loading the skill, so include the trigger words.
    - `license` and `metadata` are optional. Keep `metadata.author` to `drawski`.
-3. Keep supporting files beside `SKILL.md` in `scripts/`, `references/`, or `assets/` subdirectories, and reference them with paths relative to the skill directory.
-4. Never put credentials, tokens, private URLs, or personal data in a skill. Skills are published publicly.
+3. `license` and `metadata` are optional. A skill may encode a personal workflow
+   when that is its purpose, but examples must not contain personal facts,
+   employer identifiers, credentials, private paths, or private URLs.
+4. Keep supporting files beside `SKILL.md` in `scripts/`, `references/`, or
+   `assets/` subdirectories, and reference them with paths relative to the
+   skill directory. Do not use symlinks inside a skill.
 5. Bump the release version and regenerate the derived artifacts:
 
 ```bash
-python3 scripts/bump-version.py 0.2.0
+python3 scripts/bump-version.py 0.3.0  # replace with the next version
 ```
 
 6. Verify nothing drifted:
 
 ```bash
+python3 -m compileall -q scripts/
+python3 scripts/validate-skills.py
 python3 scripts/sync-skills-pack.py --check
 python3 scripts/generate-opencode-catalog.py --check
 ```
 
 ## Updating a skill
 
-Edit only `skills/<skill-id>/SKILL.md`, then re-run both generators. The sync script replaces the generated copy under `plugins/skills-pack/skills/` wholesale, so hand edits there are lost on the next run. That is deliberate: the plugin copy is a build artifact.
+Edit only `skills/<skill-id>/SKILL.md`, then run
+`python3 scripts/bump-version.py <next-version>`. The sync script replaces the
+generated copy under `plugins/skills-pack/skills/` wholesale, so hand edits
+there are lost on the next run. That is deliberate: the plugin copy is a build
+artifact.
 
 ## Adding or updating a plugin
 
@@ -54,6 +63,7 @@ Edit only `skills/<skill-id>/SKILL.md`, then re-run both generators. The sync sc
 - Keep `name` kebab-case and matching the marketplace entry in `.claude-plugin/marketplace.json`.
 - `version` is the plugin version string. Run `scripts/bump-version.py <v>`
   whenever skill content changes so installers pick up the update.
+- `metadata.version` in a skill is not authoritative; omit it.
 - The `skills` component path must start with `./` and resolve inside the plugin root.
 - To add a second plugin, add a directory under `plugins/` with its own manifest and a matching entry in `marketplace.json`. Do not hand-copy skills between plugins; extend the sync script instead.
 
@@ -71,14 +81,24 @@ Edit only `skills/<skill-id>/SKILL.md`, then re-run both generators. The sync sc
 - `harness/templates/` holds generic starter templates (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`). Keep them generic and free of personal specifics.
 - `harness/agents/`, `harness/commands/`, and `harness/mcp/` are scoped placeholders. Only add content when a harness artifact is genuinely portable.
 
+## Local development boundary
+
+Symlinking `~/.agents/skills/<skill-id>` to the repository is an optional
+developer-only live-edit shortcut. Consumers should install a published
+artifact; contributors may use a clone without a symlink.
+
 ## Release discipline
 
 - Generated artifacts are committed by the maintainer. CI regenerates them and fails when the working tree becomes dirty, but it never commits on your behalf.
 - The release workflow publishes `catalogs/` to GitHub Pages, so the catalog served over HTTP matches the committed source.
+- Pushing `main` is the normal release path; optional `v*` tags also trigger
+  the release workflow. Pages must use the GitHub Actions source.
 
 ## Checks before you finish
 
 ```bash
+python3 -m compileall -q scripts/
+python3 scripts/validate-skills.py
 python3 scripts/sync-skills-pack.py --check
 python3 scripts/generate-opencode-catalog.py --check
 python3 -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('.').rglob('*.json')]"
