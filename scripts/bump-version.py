@@ -6,7 +6,7 @@ Usage:
     python3 scripts/bump-version.py 0.3.0  # replace with the next version
 
 The plugin manifest is the release-version source of truth. This command keeps
-the marketplace metadata and OpenCode catalog in step with it, then regenerates
+the marketplace version and OpenCode catalog in step with it, then regenerates
 the Claude skills pack and catalog.
 """
 
@@ -76,11 +76,6 @@ def main(argv: list[str] | None = None) -> int:
 
     plugin["version"] = args.version
     marketplace["version"] = args.version
-    metadata = marketplace.get("metadata")
-    if not isinstance(metadata, dict):
-        metadata = {}
-        marketplace["metadata"] = metadata
-    metadata["version"] = args.version
 
     write_json(PLUGIN_MANIFEST, plugin)
     write_json(MARKETPLACE_MANIFEST, marketplace)
