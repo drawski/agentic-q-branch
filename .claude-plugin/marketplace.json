@@ -1,0 +1,25 @@
+{
+  "name": "drawski-agentic-q",
+  "description": "Portable agent skills, plugins, and harness templates maintained by drawski.",
+  "version": "0.1.0",
+  "owner": {
+    "name": "drawski"
+  },
+  "metadata": {
+    "description": "Portable agent skills, plugins, and harness templates maintained by drawski.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "skills-pack",
+      "source": "./plugins/skills-pack",
+      "description": "Portable skills for Claude Code, OpenCode, Codex, Gemini CLI, and other agent harnesses.",
+      "category": "productivity",
+      "tags": [
+        "skills",
+        "portable",
+        "agent"
+      ]
+    }
+  ]
+}

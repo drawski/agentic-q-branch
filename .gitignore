@@ -1,0 +1,45 @@
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node (only local tooling; the repo itself ships no npm dependencies)
+node_modules/
+npm-debug.log*
+.npm/
+
+# Local scratch space
+tmp/
+scratch/
+*.local.json
+*.local.jsonc
+.env
+.env.*
+!.env.example
+
+# Build / deploy output for GitHub Pages
+_site/
+public/
+dist/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/settings.local.jsonc

@@ -1,0 +1,94 @@
+name: Validate
+
+# Checks that the hand-maintained files parse, that the generated artifacts are
+# in sync with their sources, and that the Claude plugin manifests validate.
+#
+# This workflow never commits and never modifies the repository. It only reports.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check Python scripts compile
+        run: python3 -m compileall -q scripts/
+
+      - name: Check generated skills pack is in sync
+        run: python3 scripts/sync-skills-pack.py --check
+
+      - name: Check generated OpenCode catalog is in sync
+        # Bump the version here in step with the plugin version whenever a
+        # skill's files change, so OpenCode refreshes its cache.
+        run: python3 scripts/generate-opencode-catalog.py --version 0.1.0 --check
+
+      - name: Check all JSON files parse
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          failures = 0
+          for path in sorted(pathlib.Path(".").rglob("*.json")):
+              if ".git" in path.parts:
+                  continue
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:  # noqa: BLE001
+                  failures += 1
+                  print(f"invalid JSON: {path}: {exc}", file=sys.stderr)
+          if failures:
+              print(f"{failures} invalid JSON file(s)", file=sys.stderr)
+              sys.exit(1)
+          print("all JSON files parse")
+          PY
+
+      - name: Validate Claude Code plugin manifests
+        run: |
+          if ! command -v claude >/dev/null 2>&1; then
+            echo "::notice::Claude CLI not available on this runner; skipping 'claude plugin validate'. Install the Claude Code CLI to run this check."
+            exit 0
+          fi
+          claude plugin validate .
+
+      - name: Report working tree state
+        run: |
+          {
+            echo "working tree state"
+            echo
+            git status --short
+            echo
+            echo "commit: $(git rev-parse HEAD)"
+          } | tee validation-report.txt
+
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: validation-report
+          path: validation-report.txt
+          if-no-files-found: ignore
+          retention-days: 7

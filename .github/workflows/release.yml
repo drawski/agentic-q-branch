@@ -1,0 +1,106 @@
+name: Release
+
+# Regenerates the derived artifacts, verifies the working tree is clean, and
+# publishes the catalogs directory to GitHub Pages.
+#
+# IMPORTANT: this workflow never commits. The generated artifacts
+# (plugins/skills-pack/skills/** and catalogs/index.json) are committed by the
+# maintainer. If the regeneration step changes any file, the job fails with a
+# message telling the maintainer to run the generators and commit the result.
+# That check is the release gate: it guarantees the published catalog matches
+# the committed source.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    name: Regenerate and verify artifacts
+    runs-on: ubuntu-latest
+    outputs:
+      dirty: ${{ steps.verify.outputs.dirty }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate generated artifacts
+        run: |
+          python3 scripts/sync-skills-pack.py
+          python3 scripts/generate-opencode-catalog.py --version 0.1.0
+
+      - name: Verify the working tree is clean
+        id: verify
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "dirty=true" >> "$GITHUB_OUTPUT"
+            echo "::error::Generated artifacts are out of date. Run 'python3 scripts/sync-skills-pack.py' and 'python3 scripts/generate-opencode-catalog.py --version 0.1.0', then commit the result. This workflow does not commit for you."
+            git --no-pager diff --stat
+            git --no-pager diff
+            exit 1
+          fi
+          echo "dirty=false" >> "$GITHUB_OUTPUT"
+          echo "working tree is clean; generated artifacts are in sync"
+
+  publish:
+    name: Publish catalogs to GitHub Pages
+    needs: regenerate
+    runs-on: ubuntu-latest
+    if: needs.regenerate.outputs.dirty == 'false'
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Stage the catalog for publishing
+        run: |
+          # Publish catalogs/ under the site root so the OpenCode catalog base
+          # URL ends in /catalogs/. The index references each skill's files
+          # below <base-url>/<skill-name>/, so copy the source skill trees too.
+          mkdir -p _site/catalogs
+          cp -R catalogs/. _site/catalogs/
+          for skill_dir in skills/*; do
+            if [ -d "$skill_dir" ] && [ -f "$skill_dir/SKILL.md" ]; then
+              cp -R "$skill_dir" "_site/catalogs/$(basename "$skill_dir")"
+            fi
+          done
+          cp README.md _site/README.md
+          find _site -type f | sort
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

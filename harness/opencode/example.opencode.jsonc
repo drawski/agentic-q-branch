@@ -1,0 +1,45 @@
+// Example OpenCode preset for this repository.
+//
+// Copy this file into your project as `opencode.jsonc` and adjust the paths.
+// It is an example, not an active config for the repository itself.
+//
+// Two ways to load the skills from this repository:
+//   1. Local path   - clone the repo and point at its skills/ directory.
+//   2. HTTP catalog - use the published catalog index (see catalogs/README.md).
+
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Load the portable skills from a local clone of this repository.
+  // The path is relative to the OpenCode working directory, not to this file.
+  "skills": [
+    // "../agentic-q-branch/skills",
+    // "https://drawski.github.io/agentic-q-branch/catalogs/"
+  ],
+
+  // Example agent preset. OpenCode names the agent "build" and gives it the
+  // read, edit, and bash tools. Trim this to what you actually need.
+  "agent": {
+    "build": {
+      "description": "Implements changes in this repository",
+      "mode": "primary",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "list": true,
+        "patch": true,
+        "todowrite": true,
+        "todoread": true,
+        "webfetch": true
+      },
+      "permission": {
+        "edit": "ask",
+        "bash": "ask"
+      }
+    }
+  }
+}

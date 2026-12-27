@@ -1,0 +1,22 @@
+{
+  "name": "skills-pack",
+  "displayName": "Skills Pack",
+  "version": "0.1.0",
+  "description": "Portable skills for Claude Code, OpenCode, Codex, Gemini CLI, and other agent harnesses.",
+  "author": {
+    "name": "drawski"
+  },
+  "homepage": "https://github.com/drawski/agentic-q-branch",
+  "repository": "https://github.com/drawski/agentic-q-branch",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "portable",
+    "agent",
+    "opencode",
+    "claude-code"
+  ],
+  "skills": [
+    "./skills/"
+  ]
+}

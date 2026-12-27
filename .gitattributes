@@ -1,0 +1,31 @@
+# Normalize line endings for text files in the repository.
+* text=auto
+
+# Markdown and other prose: LF in the index, LF on checkout.
+*.md      text eol=lf
+*.txt     text eol=lf
+*.markdown text eol=lf
+
+# Structured data: LF, UTF-8.
+*.json    text eol=lf
+*.jsonc   text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.toml    text eol=lf
+
+# Scripts: LF, executable bit preserved.
+*.py      text eol=lf
+*.sh      text eol=lf
+*.bash    text eol=lf
+
+# Never rewrite binary or vendored content.
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.pdf     binary
+*.zip     binary
+*.gz      binary
+*.woff    binary
+*.woff2   binary
