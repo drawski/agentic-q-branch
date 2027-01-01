@@ -1,6 +1,6 @@
 ---
 name: topic-notes
-description: Use when asked to take notes, jot facts down, write up findings, document something for later, or keep a topic for future reference — and when a "handoff" request might mean saving persistent notes rather than (or in addition to) producing a one-off deliverable like a Jira attachment or a prompt for another tool. Also use proactively: after a substantial multi-repo investigation, incident, or spike, to offer saving it before the facts are lost.
+description: Use when asked to take notes, jot facts down, write up findings, document something for later, or keep a topic for future reference — and when a "handoff" request might mean saving persistent notes rather than (or in addition to) producing a one-off deliverable like a Jira attachment or a prompt for another tool. Also use proactively: after a substantial multi-repo investigation, incident, or spike, to offer saving it before the facts are lost. Also use for two explicit on-demand modes: archive maintenance ("czyszczenie myśli") and note content consolidation ("pośnij nad X", "śnienie").
 ---
 
 # Topic Notes
@@ -137,3 +137,25 @@ Runs only when the user explicitly asks. Never proactive, never ambient. Scope: 
 **Archive (deferred by default):** CLOSED notes keep their inline marker (`SOLVED`, `SEARCH ENDED`, `UKOŃCZONA`). Moving them to `archive/` shrinks the injected surface (no token saving — the whole README is injected) and reduces discoverability; do it only on explicit request.
 
 **Standing logs:** skip notes carrying their own maintenance protocol (e.g. playthrough logs, per AGENTS.md). Report hook↔body drift instead of editing their lines — a reorg must not fight the protocol that maintains them.
+
+## Dreaming (śnienie — content consolidation, on demand)
+
+A different mode from Maintenance: it works inside one topic's note bodies. Maintenance never touches content; dreaming never touches paths, slugs, or placement. Explicit trigger only ("pośnij nad X"), one topic per run.
+
+**Preconditions:**
+- The topic's activity pause is user-attested only — ask before the run; git silence is not evidence (standing-log writers act on state change, not continuously).
+- Assert a clean tree; record `git rev-parse HEAD:<file>` in the run report as the file-granular restore point (the auto-capture hook interleaves commits, so a tag alone does not identify pre-edit content). Scope "only planned files" checks to dreaming's own writes; changes from other sessions are theirs.
+
+**Passes:**
+1. Read the whole note, its index hook, and inbound references from other notes.
+2. Drift audit (report-only): body↔hook contradictions, internal contradictions, stale facts stated as open, claims superseded by later sections. Resolve by precedence: (a) a later explicit date/session marker wins; (b) else the note's verdict/TL;DR section outranks detail sections; (c) else escalate — an author's own unmarked disagreement is the user's call. The hook is derived: body wins, the hook gets corrected.
+3. Consolidation plan: duplicate facts → one canonical home + cross-links; dead material → pointer-only "Superseded" lines (item + pre-edit SHA or new home — never verbatim copies; a second unkept copy is drift-manufacturing). Every proposed deletion states the fact, why it is safe, and where it survives.
+4. Build the candidate OUTSIDE the archive (scratch dir); never iterate by editing the live note. Derived blocks may only be dated snapshots and cross-links whose lines are verbatim member clauses (qualifier-preserving) or pure pointers — no rewording, no restatement of live TL;DR state. For notes with an embedded self-maintenance protocol, the protocol wins: live sections are not replaced or reordered.
+5. Deletions review: diff `git cat-file blob <pre-edit-sha>` vs the candidate; the deletion list is approved as a deletions-only diff before any live write; record the candidate's SHA-256.
+6. Fact-preservation audit (before approval): a fresh reader receives only the pre-edit blob and the candidate — no plan, no log, no transcript — and enumerates unconditionally every fact absent, weakened, or changed (dates, qualifiers, sources, and ordering cues are part of facts); then answers 3 real questions from the candidate alone. The reviewer adjudicates each loss against the approved deletion list. Any unapproved loss or unanswered question → fix the candidate, re-audit.
+7. Apply: one write of the approved candidate into the live note (one write = one batch; any further change is a new batch through steps 5–6); assert the file SHA-256 matches the approved candidate; re-check the target blob did not move underneath (if it did, stop and report). Append the compaction-log line (date, pre-edit SHA, what was merged/deleted/moved) only after a successful apply.
+
+**Report and gates:**
+- The run report lives outside the archive with fixed sections: restore point → drift findings → plan → candidate path + deletions diff → approval record → audit result → compaction log.
+- The result must still satisfy §3 style (dense, verdict-first, no drafting archaeology).
+- Post-apply failure: reverse-apply dreaming's own hunks only; if the file changed outside those hunks since the pre-edit SHA, abort the restore and escalate — never overwrite with the blob.
