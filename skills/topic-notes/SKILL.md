@@ -116,3 +116,24 @@ Stay quiet on mechanics; don't stay quiet on judgment calls. Still surface, in f
 ## 5. Multi-purpose handoffs
 
 When a handoff needs both a deliverable and durable facts: write the deliverable to spec for its actual destination (ticket, other tool, other person), and separately save the notes per §3. Don't merge the two — an audience-shaped deliverable cluttered with future-you provenance, or a note flattened to fit someone else's format, serves neither well.
+
+## Maintenance (on demand — "czyszczenie myśli")
+
+Runs only when the user explicitly asks. Never proactive, never ambient. Scope: the index and file placement — never note content. Content consolidation is a separate mode with its own trigger (see roadmap note `topic-notes-skill/`).
+
+**Run recipe:**
+1. Assert `git status --porcelain` empty in the archive, then tag `maint-<date>`. Undo = reset to the tag, but only from a clean tree — the auto-capture hook's `add -A` may hold another session's pending edits; commit or defer those first, never silently discard.
+2. Propose as decision groups with visible diffs (index sections / file moves / archive candidates); apply only approved groups.
+3. Index is the recall surface: the root README alone is injected into every session, so keep the `- [slug](path) — hook` line format and keep hooks verbatim by default. Long hooks are a feature — they carry facts without opening the note. Shorten only on explicit per-line decisions.
+4. Verify mechanically: entry count == top-level notes+topics on disk (per-file counts don't apply, dirs hold many files); every indexed slug exists (`grep` the raw slug across notes — cross-references are mostly backticked filenames in prose, not markdown links); every directory topic has a `README.md`; `git diff --name-only` shows only planned files.
+5. Recall probe: a fresh reader given only the new index must locate the right entry for ~5 real archive questions. A failed probe reverts the group, not the run.
+
+**File moves (later runs, per cluster):**
+- Move only a connected cluster of ≥3 notes proven by the reference graph (grep member slugs), with a real umbrella topic — a platform name ("mac") is a grab-bag, not a topic.
+- New directory hook = union of member hooks verbatim, no length budget: collapsing N hooks into a shorter one silently deletes N−1 facts from every session's context.
+- Use `git mv`; re-grep and fix slug references before and after each group; the directory's `README.md` is the entry point.
+- Warn that sessions opened before the reorg hold a stale index.
+
+**Archive (deferred by default):** CLOSED notes keep their inline marker (`SOLVED`, `SEARCH ENDED`, `UKOŃCZONA`). Moving them to `archive/` shrinks the injected surface (no token saving — the whole README is injected) and reduces discoverability; do it only on explicit request.
+
+**Standing logs:** skip notes carrying their own maintenance protocol (e.g. playthrough logs, per AGENTS.md). Report hook↔body drift instead of editing their lines — a reorg must not fight the protocol that maintains them.
