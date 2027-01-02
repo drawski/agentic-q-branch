@@ -14,7 +14,8 @@ plus the naming rules that keep artifacts consistent across harnesses.
 | `.claude-plugin/marketplace.json` | Hand-maintained | Claude Code marketplace manifest |
 | `harness/**` | Hand-maintained | Per-harness presets and starter templates |
 | `scripts/*.py` | Hand-maintained | Validation, versioning, generators, standard library only |
-| `docs/**`, `README.md`, `LICENSE` | Hand-maintained | Documentation and licensing |
+| `docs/**`, `LICENSE` | Hand-maintained | Documentation and licensing |
+| `README.md` | Hand-maintained, with a generated block | Everything outside the Skills markers; the block between them is generated (see Generated) |
 | `catalogs/README.md` | Hand-maintained | Explains the generated catalog |
 
 ### Generated
@@ -23,6 +24,7 @@ plus the naming rules that keep artifacts consistent across harnesses.
 | --- | --- | --- |
 | `plugins/skills-pack/skills/**` | `scripts/sync-skills-pack.py` | `python3 scripts/sync-skills-pack.py` |
 | `catalogs/index.json` | `scripts/bump-version.py` / `scripts/generate-opencode-catalog.py` | `python3 scripts/bump-version.py <v>` |
+| `README.md` (Skills block between markers) | `scripts/bump-version.py` / `scripts/generate-readme-skills.py` | `python3 scripts/generate-readme-skills.py` |
 
 Generated files are committed so the repository is usable without running
 anything, and so the catalog can be served statically. Edits to them are
@@ -40,10 +42,23 @@ plugins/skills-pack/skills/<skill-id>/SKILL.md
         | generate-opencode-catalog.py
         v
 catalogs/index.json                       (served over HTTP by GitHub Pages)
+        |
+        | generate-readme-skills.py       (also reads skills/ frontmatter
+        v                                 and plugins/<skill-id>/ presence)
+README.md                                 (Skills block between markers)
 ```
 
-One source, two consumers. Each harness reads the same skill content through a
+One source, three consumers. Each harness reads the same skill content through a
 different packaging format, so a skill only has to be written once.
+
+The README Skills block exists because a hand-written skill list drifts as soon
+as skills are added: the description is emitted straight from the frontmatter
+(no second hand to copy it), rows are sorted by skill id, the package signature
+(which support directories ship, companion OpenCode plugin) comes from
+`catalogs/index.json`, and CI fails on drift. The block deliberately omits the
+release version so version-only bumps leave README unchanged. The markers stay
+hand-placed; the generator only replaces content between them and refuses to run
+if a marker is missing or duplicated.
 
 ## Rules
 

@@ -7,7 +7,7 @@ Usage:
 
 The plugin manifest is the release-version source of truth. This command keeps
 the marketplace version and OpenCode catalog in step with it, then regenerates
-the Claude skills pack and catalog.
+the Claude skills pack, the catalog, and the README skills block.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ PLUGIN_MANIFEST = REPO_ROOT / "plugins" / "skills-pack" / ".claude-plugin" / "pl
 MARKETPLACE_MANIFEST = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 SYNC_SCRIPT = REPO_ROOT / "scripts" / "sync-skills-pack.py"
 CATALOG_SCRIPT = REPO_ROOT / "scripts" / "generate-opencode-catalog.py"
+README_SCRIPT = REPO_ROOT / "scripts" / "generate-readme-skills.py"
 
 VERSION_PATTERN = re.compile(
     r"^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)"
@@ -81,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     write_json(MARKETPLACE_MANIFEST, marketplace)
     run_generator(SYNC_SCRIPT)
     run_generator(CATALOG_SCRIPT, "--version", args.version)
+    run_generator(README_SCRIPT)
 
     print(f"updated release version to {args.version}")
     return 0

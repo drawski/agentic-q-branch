@@ -46,6 +46,9 @@ jobs:
         # The generator reads the release version from plugin.json.
         run: python3 scripts/generate-opencode-catalog.py --check
 
+      - name: Check README skills block is in sync
+        run: python3 scripts/generate-readme-skills.py --check
+
       - name: Check all JSON files parse
         run: |
           python3 - <<'PY'

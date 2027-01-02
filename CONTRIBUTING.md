@@ -18,6 +18,7 @@ cd agentic-q-branch
 python3 scripts/validate-skills.py
 python3 scripts/sync-skills-pack.py --check
 python3 scripts/generate-opencode-catalog.py --check
+python3 scripts/generate-readme-skills.py --check
 ```
 
 Create a branch, make the smallest focused change, run the checks below, and
@@ -78,6 +79,7 @@ python3 -m compileall -q scripts/
 python3 scripts/validate-skills.py
 python3 scripts/sync-skills-pack.py --check
 python3 scripts/generate-opencode-catalog.py --check
+python3 scripts/generate-readme-skills.py --check
 python3 -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('.').rglob('*.json')]"
 git diff --check
 ```
