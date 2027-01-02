@@ -119,7 +119,7 @@ When a handoff needs both a deliverable and durable facts: write the deliverable
 
 ## Maintenance (on demand)
 
-Runs only when the user explicitly asks. Never proactive, never ambient. Scope: the index and file placement — never note content. Content consolidation is a separate mode with its own trigger (see roadmap note `topic-notes-skill/`).
+Runs only when the user explicitly asks. Never proactive, never ambient. Scope: the index and file placement — never note content. Content consolidation is a separate mode with its own trigger (see Dreaming below).
 
 **Run recipe:**
 1. Assert `git status --porcelain` empty in the archive, then tag `maint-<date>` (on collision for a same-day rerun: `maint-<date>-<n>`). Undo = reset to the tag, but only from a clean tree — the auto-capture hook's `add -A` may hold another session's pending edits; commit or defer those first, never silently discard.
@@ -130,13 +130,13 @@ Runs only when the user explicitly asks. Never proactive, never ambient. Scope: 
 
 **File moves (later runs, per cluster):**
 - Move only a connected cluster of ≥3 notes, proven by the reference graph (grep member slugs); members without slug edges may join on documented same-topic evidence, but every inclusion is recorded with its basis. The cluster needs a real umbrella topic — a platform name ("mac") is a grab-bag, not a topic.
-- New directory hook = union of member hooks verbatim, no length budget: collapsing N hooks into a shorter one silently deletes N−1 facts from every session's context. Format each clause `` <slug> — <verbatim hook> `` and join with ` ; `, hub clause first — a union without member slugs summarizes but cannot route (proven by Run 2's recall probe: 6/6 correct picks were keyword guesses, not navigation).
+- New directory hook = union of member hooks verbatim, no length budget: collapsing N hooks into a shorter one silently deletes N−1 facts from every session's context. Format each clause `` <slug> — <verbatim hook> `` and join with ` ; `, hub clause first — a union without member slugs summarizes but cannot route (proven by a maintenance-run recall probe: every correct pick turned out to be a keyword guess, not navigation).
 - Use `git mv`; re-grep and fix slug references before and after each group. References that move together inside one directory stay as-is (bare filenames still resolve); cross-directory references use root-relative paths (`` `infra/homelab-router.md` ``). The directory's `README.md` is the entry point: member index with verbatim hooks, plus the reference-graph evidence that justified the cluster.
 - Warn that sessions opened before the reorg hold a stale index.
 
-**Archive (deferred by default):** CLOSED notes keep their inline closed marker (any wording the user's archive uses, e.g. `SOLVED`, `SEARCH ENDED`). Moving them to `archive/` shrinks the injected surface (no token saving — the whole README is injected) and reduces discoverability; do it only on explicit request.
+**Archive (deferred by default):** CLOSED notes keep their inline closed marker — an English status word (`SOLVED`, `DONE`, `SEARCH ENDED`); the scorer's signals recognize English markers. Moving them to `archive/` shrinks the injected surface (no token saving — the whole README is injected) and reduces discoverability; do it only on explicit request.
 
-**Standing logs:** skip notes carrying their own maintenance protocol (e.g. playthrough logs, per AGENTS.md). Report hook↔body drift instead of editing their lines — a reorg must not fight the protocol that maintains them.
+**Standing logs:** skip notes carrying their own maintenance protocol (e.g. playthrough or project logs the user's agent config keeps updated). Report hook↔body drift instead of editing their lines — a reorg must not fight the protocol that maintains them.
 
 ## Dreaming (content consolidation, on demand)
 
@@ -160,7 +160,7 @@ A different mode from Maintenance: it works inside one topic's note bodies. Main
 - The result must still satisfy §3 style (dense, verdict-first, no drafting archaeology).
 - Post-apply failure: reverse-apply dreaming's own hunks only; if the file changed outside those hunks since the pre-edit SHA, abort the restore and escalate — never overwrite with the blob.
 
-**Automation (built 2027-01-02 — removes the manual trigger; the passes above are unchanged):**
+**Automation (optional layer; the passes above are unchanged):**
 
 - **Setup (fresh consumer):** run `scripts/dream-init.py` once against your archive (idempotent scaffold: git repo, `.gitignore` entry, `dreams.md` journal, `.dreaming/state.json`, index hook); optionally install the companion OpenCode plugins from the repository's `plugins/topic-notes/` (ambient index injection; git capture with the `no-capture` kill-switch — see its README); then ask your agent to create the nightly job per `references/nightly-cycle.md` (exact trigger, gates, code, and prompt spec — the job binds to the creating session). Every layer degrades gracefully: no plugin → no auto-capture noise either; no automation → the same passes run on an explicit "dream over X" request.
 - **Candidate selection** is deterministic, no model: `scripts/dream-score.mjs --notes-dir <archive> --state <archive>/.dreaming/state.json` (signals: quiescence — days since last commit, the measurable stand-in for pause attestation; growth since last dream; redundancy density — cross-section ~0.8-similar line pairs, repeated 8-grams, stale "Remaining:" vs done; hook↔body dated-marker drift; answered-open questions). Result: score 0..1 per topic, not a bool; `--min-score` (default 0.35) gates candidacy; 21-day post-dream cooldown ×0.5 and starvation boost +0.15 come from the state file. Machine state lives only in gitignored `.dreaming/`; the journal `dreams.md` keeps just the human surface.

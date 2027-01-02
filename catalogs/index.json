@@ -2,14 +2,14 @@
   "skills": [
     {
       "name": "repo-maintenance",
-      "version": "0.3.11",
+      "version": "0.3.12",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "topic-notes",
-      "version": "0.3.11",
+      "version": "0.3.12",
       "files": [
         "SKILL.md",
         "references/nightly-cycle.md",
