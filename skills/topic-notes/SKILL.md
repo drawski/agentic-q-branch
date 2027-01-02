@@ -78,8 +78,11 @@ If one of these also contains facts worth keeping past its own lifetime, extract
 - Cut self-narration ("this doc was written to..."), drafting archaeology, and defensive justification.
 - Unlike a cross-team doc, provenance (dates, who said what, ticket links) earns its place more often here — it's often exactly what orients a cold restart. Keep it when it helps re-entry; cut it when it's just process narration.
 - Prefer tables and file:line references over prose paragraphs. End with open questions if any remain.
+- When a tracked question resolves, stamp the close with an English status marker and a date — `SOLVED 2027-01-02`, `DONE`, `SEARCH ENDED` — in the note body, mirrored in its index hook. The dreaming scorer's signals (done-vs-stale, answered-open, hook↔body marker drift) read these markers; notes closed without them score blind.
 
-**After writing, update the index:** update `~/.agents/notes/README.md` — the index of this directory: one line per note/topic (`- [slug](path) — one-line hook`), created if missing, updated whenever a note is created or substantially extended. This is what makes the notes directory browsable on its own, in any project or session, without relying on tool-specific memory.
+**Content safety:** never put tokens, passwords, API keys, credential-bearing URLs, or third-party personal identifiers in a note. The root index is injected into agent context and the archive is a git history — a secret written into a note is in every session and every commit from then on. Reference the secret's name and where it lives, not its value.
+
+**After writing, update the index:** update `~/.agents/notes/README.md` — the index of this directory: one line per note/topic (`- [slug](path) — one-line hook`), created if missing, updated whenever a note is created or substantially extended. This is what makes the notes directory browsable on its own, in any project or session, without relying on tool-specific memory. Structure: entries live under an `## Index` heading, grouped into `### <topic area>` sections once the archive spans several areas, each section ordered by lowercase-kebab slug. Grouping is presentation — the `- [slug](path) — hook` line and its hook are the recall surface and stay canonical.
 
 ## 4. Report quietly
 

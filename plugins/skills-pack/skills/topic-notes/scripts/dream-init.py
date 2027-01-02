@@ -48,6 +48,9 @@ README_MD = """# Notes
 
 ## Index
 
+Notes grouped by topic area; one line per note or topic, in lowercase-kebab
+slug order within each section.
+
 """
 
 DREAMS_INDEX_LINE = (
