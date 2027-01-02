@@ -2,18 +2,17 @@
   "skills": [
     {
       "name": "repo-maintenance",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "topic-notes",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "files": [
         "SKILL.md",
         "references/nightly-cycle.md",
-        "scripts/__pycache__/test_dream_tools.cpython-312.pyc",
         "scripts/dream-build-candidate.py",
         "scripts/dream-init.py",
         "scripts/dream-score.mjs",

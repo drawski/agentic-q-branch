@@ -43,6 +43,22 @@ PLUGIN_MANIFEST = (
 
 SKILL_FILENAME = "SKILL.md"
 FRONTMATTER_FENCE = "---"
+SKIP_DIR_NAMES = {"__pycache__"}
+SKIP_FILE_NAMES = {".DS_Store"}
+SKIP_FILE_SUFFIXES = {".pyc"}
+
+
+def is_publishable(path: Path) -> bool:
+    """False for interpreter caches and OS junk that must not be listed.
+
+    A published ``files`` entry must exist for every consumer; local
+    ``__pycache__`` directories are gitignored and would 404 on download.
+    """
+    return not (
+        any(part in SKIP_DIR_NAMES for part in path.parts)
+        or path.name in SKIP_FILE_NAMES
+        or path.suffix in SKIP_FILE_SUFFIXES
+    )
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -141,7 +157,7 @@ def collect_entries(source_dir: Path, version: str) -> list[dict[str, object]]:
             (
                 path.relative_to(skill_dir).as_posix()
                 for path in skill_dir.rglob("*")
-                if path.is_file()
+                if path.is_file() and is_publishable(path)
             )
         )
         if not files:

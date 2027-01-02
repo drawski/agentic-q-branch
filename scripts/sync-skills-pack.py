@@ -35,6 +35,18 @@ SOURCE_DIR = REPO_ROOT / "skills"
 PACK_SKILLS_DIR = REPO_ROOT / "plugins" / "skills-pack" / "skills"
 
 SKILL_FILENAME = "SKILL.md"
+SKIP_DIR_NAMES = {"__pycache__"}
+SKIP_FILE_NAMES = {".DS_Store"}
+SKIP_FILE_SUFFIXES = {".pyc"}
+
+
+def is_publishable(path: Path) -> bool:
+    """False for interpreter caches and OS junk that must not be published."""
+    return not (
+        any(part in SKIP_DIR_NAMES for part in path.parts)
+        or path.name in SKIP_FILE_NAMES
+        or path.suffix in SKIP_FILE_SUFFIXES
+    )
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -79,9 +91,18 @@ def collect_skills(source_dir: Path) -> list[Path]:
 
 
 def relative_paths(skill_dir: Path) -> list[Path]:
-    """Return every file under a skill directory, relative to it, sorted."""
+    """Return every publishable file under a skill directory, relative, sorted.
+
+    Interpreter caches and OS junk (``__pycache__/``, ``*.pyc``,
+    ``.DS_Store``) are excluded so a local test run can never leak into the
+    published pack copy.
+    """
     return sorted(
-        (path.relative_to(skill_dir) for path in skill_dir.rglob("*") if path.is_file()),
+        (
+            path.relative_to(skill_dir)
+            for path in skill_dir.rglob("*")
+            if path.is_file() and is_publishable(path)
+        ),
         key=lambda p: p.as_posix(),
     )
 
@@ -115,7 +136,11 @@ def copy_skill(source_dir: Path, target_dir: Path) -> None:
     if target_dir.exists():
         shutil.rmtree(target_dir)
     target_dir.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source_dir, target_dir)
+    shutil.copytree(
+        source_dir,
+        target_dir,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
