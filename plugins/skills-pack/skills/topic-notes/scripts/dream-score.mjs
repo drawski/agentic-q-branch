@@ -286,9 +286,22 @@ function splitSections(lines) {
 }
 
 const OPEN_SECTION_RE = /open questions|remaining|next steps|parked/i;
-const DONE_RE = /DONE|RESOLVED|SOLVED|COMPLETE|UKOŃCZONA/;
+/* Closed markers: English defaults; archives in other languages add their
+ * own markers via DREAM_DONE_MARKERS (comma-separated, e.g. a localized
+ * "CLOSED"/"DONE"). Case-sensitive, matched as written; regex metacharacters
+ * in configured markers are escaped. */
+const EXTRA_DONE_MARKERS = (process.env.DREAM_DONE_MARKERS || "")
+  .split(",")
+  .map((marker) => marker.trim())
+  .filter(Boolean)
+  .map((marker) => marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+const DONE_RE = new RegExp(
+  ["DONE", "RESOLVED", "SOLVED", "COMPLETE", ...EXTRA_DONE_MARKERS].join("|")
+);
 const STALE_RE = /Remaining:|next =|IN PROGRESS|PENDING/;
-const STALE_TARGET_RE = /DONE|COMPLETE|DEFEATED|SOLVED|UKOŃCZONA/;
+const STALE_TARGET_RE = new RegExp(
+  ["DONE", "COMPLETE", "DEFEATED", "SOLVED", ...EXTRA_DONE_MARKERS].join("|")
+);
 
 /* ------------------------------------------------------------------ *
  * Signals
@@ -541,7 +554,8 @@ function computeHookDrift(hookLine, body) {
 /**
  * Signal 5 — answered-open.
  * Lines under an open/remaining/next-steps/parked heading whose >=3-gram
- * reappears in a later line marked DONE/RESOLVED/SOLVED/COMPLETE/UKOŃCZONA.
+ * reappears in a later line marked DONE/RESOLVED/SOLVED/COMPLETE (plus any
+ * configured DREAM_DONE_MARKERS).
  */
 function computeAnsweredOpen(lines) {
   const sections = splitSections(lines);

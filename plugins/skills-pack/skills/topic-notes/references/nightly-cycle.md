@@ -70,7 +70,7 @@ child session cannot)
 | Missing piece | Consequence |
 | --- | --- |
 | git-capture plugin | `dream:` commits still named (dreaming commits itself); no `auto:` noise either — archive history only grows on deliberate commits |
-| automation tooling | no nightly cycle; run "pośnij nad X" manually — every pass is identical |
+| automation tooling | no nightly cycle; run the "dream over X" pass manually — every pass is identical |
 | node | scorer unusable → candidacy needs manual judgment; builder/checker are python-only |
 
 ## Caveats
