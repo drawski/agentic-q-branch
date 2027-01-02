@@ -38,27 +38,34 @@ skills/<skill-id>/SKILL.md                (source, hand-written)
         | sync-skills-pack.py
         v
 plugins/skills-pack/skills/<skill-id>/SKILL.md
+
+skills/ + release version from plugin.json
         |
         | generate-opencode-catalog.py
         v
 catalogs/index.json                       (served over HTTP by GitHub Pages)
+
+skills/ frontmatter + catalogs/index.json + plugins/<skill-id>/ presence
         |
-        | generate-readme-skills.py       (also reads skills/ frontmatter
-        v                                 and plugins/<skill-id>/ presence)
+        | generate-readme-skills.py
+        v
 README.md                                 (Skills block between markers)
 ```
 
 One source, three consumers. Each harness reads the same skill content through a
-different packaging format, so a skill only has to be written once.
+different packaging format, so a skill only has to be written once. The three
+generators each read `skills/` directly; the README generator additionally
+consumes `catalogs/index.json` for the shipped-file signature, so regenerate
+the catalog before it.
 
 The README Skills block exists because a hand-written skill list drifts as soon
 as skills are added: the description is emitted straight from the frontmatter
 (no second hand to copy it), rows are sorted by skill id, the package signature
-(which support directories ship, companion OpenCode plugin) comes from
-`catalogs/index.json`, and CI fails on drift. The block deliberately omits the
-release version so version-only bumps leave README unchanged. The markers stay
-hand-placed; the generator only replaces content between them and refuses to run
-if a marker is missing or duplicated.
+(which support directories ship) comes from `catalogs/index.json`, a companion
+line is added when `plugins/<skill-id>/` exists, and CI fails on drift. The
+block deliberately omits the release version so version-only bumps leave README
+unchanged. The markers stay hand-placed; the generator only replaces content
+between them and refuses to run if a marker is missing or duplicated.
 
 ## Rules
 
@@ -101,7 +108,8 @@ if a marker is missing or duplicated.
   version. Bump the patch level for content changes to a skill, the minor level
   when adding a skill to the pack.
 - `scripts/bump-version.py <v>` updates the plugin and marketplace manifests,
-  regenerates the Claude pack, and regenerates the catalog in one step.
+  regenerates the Claude pack, the catalog, and the README skills block in one
+  step.
 - The catalog reads its default version from `plugin.json`; keep both artifacts
   in step so they describe the same release.
 - `metadata.version` in an individual skill is not a release authority. Prefer

@@ -8,7 +8,7 @@ metadata:
 
 # Repository maintenance
 
-`skills/` is the single source of truth for every skill in this repository. Everything under `plugins/skills-pack/skills/` and `catalogs/index.json` is generated from it and must never be edited by hand.
+`skills/` is the single source of truth for every skill in this repository. Everything under `plugins/skills-pack/skills/`, `catalogs/index.json`, and the Skills block between the generated markers in `README.md` is generated from it and must never be edited by hand.
 
 ## Layout at a glance
 
@@ -17,6 +17,7 @@ metadata:
 | `skills/<skill-id>/SKILL.md` | Source of truth for a skill | Yes |
 | `plugins/skills-pack/` | Claude Code plugin: manifest plus generated skill copies | Manifest only |
 | `catalogs/index.json` | OpenCode HTTP catalog index | No, generated |
+| `README.md` Skills block | Human-facing skills catalog between markers | No, generated; the rest of the file is hand-maintained |
 | `harness/` | Per-harness presets and starter templates | Yes |
 | `scripts/` | Python generator/sync tools | Yes |
 | `docs/structure.md` | Ownership and naming rules | Yes |
@@ -47,6 +48,7 @@ python3 -m compileall -q scripts/
 python3 scripts/validate-skills.py
 python3 scripts/sync-skills-pack.py --check
 python3 scripts/generate-opencode-catalog.py --check
+python3 scripts/generate-readme-skills.py --check
 ```
 
 ## Updating a skill
@@ -101,6 +103,7 @@ python3 -m compileall -q scripts/
 python3 scripts/validate-skills.py
 python3 scripts/sync-skills-pack.py --check
 python3 scripts/generate-opencode-catalog.py --check
+python3 scripts/generate-readme-skills.py --check
 python3 -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('.').rglob('*.json')]"
 git status --short
 ```

@@ -4,8 +4,8 @@ name: Release
 # publishes the catalogs directory to GitHub Pages.
 #
 # IMPORTANT: this workflow never commits. The generated artifacts
-# (plugins/skills-pack/skills/**, catalogs/index.json, and the README.md
-# skills block) are committed by the maintainer. If the regeneration step changes any file, the job fails with a
+# (plugins/skills-pack/skills/**, catalogs/index.json, and the
+# README.md skills block) are committed by the maintainer. If the regeneration step changes any file, the job fails with a
 # message telling the maintainer to run the generators and commit the result.
 # That check is the release gate: it guarantees the published catalog matches
 # the committed source.

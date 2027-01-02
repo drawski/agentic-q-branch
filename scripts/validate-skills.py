@@ -175,6 +175,11 @@ def validate_skill(skill_dir: Path) -> list[str]:
     description = fields.get("description", "")
     if not description:
         problems.append("frontmatter is missing a 'description' field")
+    elif description.startswith(("|", ">")):
+        problems.append(
+            "frontmatter 'description' is a YAML block scalar ('|' or '>'); "
+            "the generators read flat scalars only, so keep it on one line"
+        )
     elif len(description) > MAX_DESCRIPTION_LENGTH:
         problems.append(
             f"frontmatter 'description' is {len(description)} characters; "
