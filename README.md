@@ -13,10 +13,11 @@ Skills are written once in `skills/` and repackaged per harness. See
 skills/                          Source of truth for every skill
 ├── <skill-id>/                   One portable skill (SKILL.md + support files)
 plugins/
-└── skills-pack/                 Claude Code plugin
-    ├── .claude-plugin/
-    │   └── plugin.json          Plugin manifest (hand-maintained)
-    └── skills/                  Generated copies of skills/
+├── skills-pack/                 Claude Code plugin
+│   ├── .claude-plugin/
+│   │   └── plugin.json          Plugin manifest (hand-maintained)
+│   └── skills/                  Generated copies of skills/
+└── topic-notes/                 OpenCode companion plugins (hand-maintained)
 catalogs/
 ├── index.json                   OpenCode HTTP catalog (generated)
 └── README.md                    How the catalog is produced
@@ -98,6 +99,14 @@ Or at the published HTTP catalog (enable GitHub Pages for this repository first)
 
 OpenCode loads a skill when the model finds it relevant; you can also request
 one directly with `@skill-id`, for example `@repo-maintenance`.
+
+### OpenCode (companion plugins)
+
+Optional, OpenCode-only. `plugins/topic-notes/` ships two plain-ESM plugins:
+ambient index injection and git history capture with the dreaming kill-switch.
+Copy the `.js` files into `~/.config/opencode/plugins/` and restart the host.
+Configuration is via `TOPIC_NOTES_DIR` / `TOPIC_NOTES_INDEX_FILE`; see
+`plugins/topic-notes/README.md`.
 
 ### OpenCode (npm plugins)
 

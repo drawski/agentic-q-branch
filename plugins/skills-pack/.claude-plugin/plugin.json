@@ -1,7 +1,7 @@
 {
   "name": "skills-pack",
   "displayName": "Skills Pack",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Portable skills for Claude Code, OpenCode, Codex, Gemini CLI, and other agent harnesses.",
   "author": {
     "name": "drawski"
